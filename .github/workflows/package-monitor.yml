@@ -33,24 +33,21 @@ jobs:
           TARGET_WORKFLOW: build-image.yml
           GH_TOKEN: ${{ github.token }}
         run: |
-          set +e
-          
           sudo podman pull "$TARGET_IMAGE"
           
           CTR=$(sudo buildah from "$TARGET_IMAGE")
           MNT=$(sudo buildah mount "$CTR")
           
+          set +e
           sudo podman run --rm -v "$MNT:/target" quay.io/fedora/fedora:45 \
             dnf --installroot=/target \
-            --setopt=reposdir=/etc/yum.repos.d \
+            --use-host-config \
             check-update
-          
           EXIT_CODE=$?
+          set -e
           
           sudo buildah unmount "$CTR"
           sudo buildah rm "$CTR"
-          
-          set -e
 
           if [ $EXIT_CODE -eq 100 ]; then
             echo "Delta detected: Artifact RPM database is outdated compared to upstream repositories."
