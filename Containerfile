@@ -4,10 +4,12 @@ RUN mkdir -p /rootfs/usr /rootfs/dev /rootfs/proc /rootfs/sys && \
     mount --bind /dev /rootfs/dev && \
     mount --bind /proc /rootfs/proc && \
     mount --bind /sys /rootfs/sys && \
+    curl -fsSL https://copr.fedorainfracloud.org/coprs/godvino/ulogd/repo/fedora-45/godvino-ulogd-fedora-45.repo \
+        -o /etc/yum.repos.d/godvino-ulogd.repo && \
     dnf --setopt=install_weak_deps=False install -y bootc systemd-ukify && \
     dnf --installroot=/rootfs --use-host-config \
         --setopt=install_weak_deps=False install -y \
-        kernel ignition bootc systemd systemd-networkd less \
+        kernel ignition bootc systemd systemd-networkd less ulogd \
         systemd-boot-unsigned podman sshd btrfs-progs udisks2-btrfs \
         dosfstools selinux-policy-targeted curl sudo firewalld rsync \
         cockpit cockpit-podman cockpit-files cockpit-storaged systemd-pam unbound \
